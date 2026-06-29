@@ -8,9 +8,9 @@ import {
   Users,
   FolderOpen,
   MessageSquare,
-  LogOut,
   ChevronRight,
   LayoutDashboard,
+  Settings,
 } from "lucide-react";
 import { clsx } from "clsx";
 
@@ -19,23 +19,21 @@ const navItems = [
   { href: "/dashboard/clients", label: "Client Manager", icon: Users },
   { href: "/dashboard/vault", label: "Document Vault", icon: FolderOpen },
   { href: "/dashboard/chat", label: "AI Search & Chat", icon: MessageSquare },
+  { href: "/dashboard/team", label: "Team Settings", icon: Settings },
 ];
 
 export default function Sidebar() {
   const pathname = usePathname();
   const router = useRouter();
-
-  const [user, setUser] = useState<any>({});
+  const [userRole, setUserRole] = useState<string>("agent");
 
   useEffect(() => {
-    setUser(JSON.parse(localStorage.getItem("user") || "{}"));
+    const stored = localStorage.getItem("user");
+    if (stored) {
+      setUserRole(JSON.parse(stored).role);
+    }
   }, []);
 
-  const handleLogout = () => {
-    localStorage.removeItem("access_token");
-    localStorage.removeItem("user");
-    router.push("/login");
-  };
 
   return (
     <aside className="w-64 flex-shrink-0 h-screen sticky top-0 flex flex-col bg-surface-card border-r border-surface-border">
@@ -53,6 +51,9 @@ export default function Sidebar() {
       {/* Nav */}
       <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
         {navItems.map((item) => {
+          if (item.href === "/dashboard/team" && userRole !== "admin") {
+            return null;
+          }
           const active = item.exact
             ? pathname === item.href
             : pathname.startsWith(item.href);
@@ -80,26 +81,6 @@ export default function Sidebar() {
         })}
       </nav>
 
-      {/* User footer */}
-      <div className="px-4 py-4 border-t border-surface-border">
-        <div className="flex items-center gap-3 px-2 py-2 rounded-xl mb-2">
-          <div className="w-8 h-8 rounded-full bg-gradient-to-br from-brand-500 to-blue-500 flex items-center justify-center text-xs font-bold text-white">
-            {(user.full_name || "U")[0].toUpperCase()}
-          </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium text-white truncate">{user.full_name || "User"}</p>
-            <p className="text-xs text-gray-500 truncate">{user.email || ""}</p>
-          </div>
-        </div>
-        <button
-          onClick={handleLogout}
-          className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-gray-400 hover:text-rose-400 hover:bg-rose-500/10 transition-all duration-200"
-          id="logout-btn"
-        >
-          <LogOut className="w-4 h-4" />
-          Sign Out
-        </button>
-      </div>
     </aside>
   );
 }

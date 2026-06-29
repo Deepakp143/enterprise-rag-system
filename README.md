@@ -10,6 +10,8 @@ A multi-tenant Enterprise Retrieval-Augmented Generation (RAG) system designed f
 - **Conversational Memory:** AI understands follow-up questions by analyzing recent chat history.
 - **Semantic Caching:** Hashes user queries and history to instantly serve cached answers for repeated questions (<100ms response time).
 - **LLM Fallback Mechanism:** Implements a Chain-of-Responsibility pattern to route prompts to Groq (Llama-3.1) with an automatic failover to Google Gemini API for 100% uptime.
+- **Role-Based Access Control (RBAC):** Supports 3-tier user roles (Admin, Manager, Viewer). Features secure workspace isolation where non-admins have restricted access to workspace settings and file modifications.
+- **Audit & Attribution:** Tracks and displays Document ingestion attribution (who uploaded which file) directly in the UI.
 
 ## Tech Stack
 - **Frontend:** Next.js (App Router), React, TypeScript, TailwindCSS

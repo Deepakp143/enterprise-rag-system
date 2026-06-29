@@ -101,6 +101,8 @@ async def create_client(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
+    if current_user.role not in ["admin", "manager"]:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only admins and managers can create clients.")
     client = Client(tenant_id=current_user.tenant_id, **payload.model_dump())
     db.add(client)
     await db.flush()
@@ -186,6 +188,8 @@ async def update_client(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
+    if current_user.role not in ["admin", "manager"]:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only admins and managers can update clients.")
     client = await _get_client_or_404(client_id, current_user.tenant_id, db)
 
     update_data = payload.model_dump(exclude_unset=True)
@@ -212,6 +216,8 @@ async def soft_delete_client(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
+    if current_user.role not in ["admin", "manager"]:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only admins and managers can delete clients.")
     client = await _get_client_or_404(client_id, current_user.tenant_id, db)
     client.is_active = False
     await db.flush()
@@ -227,6 +233,8 @@ async def hard_delete_client(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
+    if current_user.role not in ["admin", "manager"]:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only admins and managers can permanently delete clients.")
     client = await _get_client_or_404(client_id, current_user.tenant_id, db)
     # Purge entire ChromaDB collection for this client
     delete_collection(current_user.tenant_id, client_id)

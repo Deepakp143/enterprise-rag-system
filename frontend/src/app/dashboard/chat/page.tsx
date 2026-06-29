@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 import { clientsApi, chatApi, Client, ChatResponse, CitationCard } from "@/lib/axios";
 import {
   Send, Brain, FileText, ChevronDown, BookOpen,
-  Loader2, Sparkles, AlertCircle
+  Loader2, Sparkles, AlertCircle, Trash2
 } from "lucide-react";
 import toast, { Toaster } from "react-hot-toast";
 import { clsx } from "clsx";
@@ -126,8 +127,19 @@ interface Message {
 }
 
 export default function ChatPage() {
+  return (
+    <Suspense fallback={<div className="p-8 text-white">Loading chat...</div>}>
+      <ChatPageContent />
+    </Suspense>
+  );
+}
+
+function ChatPageContent() {
+  const searchParams = useSearchParams();
   const [clients, setClients] = useState<Client[]>([]);
-  const [selectedClientId, setSelectedClientId] = useState<number | null>(null);
+  const [selectedClientId, setSelectedClientId] = useState<number | null>(
+    searchParams.get("clientId") ? Number(searchParams.get("clientId")) : null
+  );
   const [messages, setMessages] = useState<Message[]>([]);
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(false);
@@ -140,9 +152,46 @@ export default function ChatPage() {
     });
   }, []);
 
+  // Load chat history from localStorage when client changes
   useEffect(() => {
+    if (selectedClientId) {
+      const stored = localStorage.getItem(`chat_history_${selectedClientId}`);
+      if (stored) {
+        try {
+          setMessages(JSON.parse(stored));
+        } catch {
+          setMessages([]);
+        }
+      } else {
+        setMessages([]);
+      }
+    } else {
+      setMessages([]);
+    }
+    setActiveCitations([]);
+  }, [selectedClientId]);
+
+  // Save chat history to localStorage when messages update
+  useEffect(() => {
+    if (selectedClientId) {
+      if (messages.length > 0) {
+        localStorage.setItem(`chat_history_${selectedClientId}`, JSON.stringify(messages));
+      } else {
+        localStorage.removeItem(`chat_history_${selectedClientId}`);
+      }
+    }
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
+  }, [messages, selectedClientId]);
+
+  const clearChat = () => {
+    if (confirm("Are you sure you want to clear this chat history?")) {
+      setMessages([]);
+      setActiveCitations([]);
+      if (selectedClientId) {
+        localStorage.removeItem(`chat_history_${selectedClientId}`);
+      }
+    }
+  };
 
   const handleSend = async () => {
     if (!query.trim()) return;
@@ -218,8 +267,6 @@ export default function ChatPage() {
               value={selectedClientId || ""}
               onChange={(e) => {
                 setSelectedClientId(e.target.value ? Number(e.target.value) : null);
-                setMessages([]);
-                setActiveCitations([]);
               }}
               className="input-field py-2 pr-8 text-sm cursor-pointer appearance-none"
             >
@@ -230,6 +277,16 @@ export default function ChatPage() {
             </select>
             <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none" />
           </div>
+          
+          {selectedClientId && messages.length > 0 && (
+            <button
+              onClick={clearChat}
+              title="Clear Chat History"
+              className="p-2 ml-2 rounded-lg text-gray-500 hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
+            >
+              <Trash2 className="w-5 h-5" />
+            </button>
+          )}
         </div>
 
         {/* Messages */}

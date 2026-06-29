@@ -71,6 +71,7 @@ class DocumentOut(BaseModel):
     total_chunks: int
     status: str
     error_message: str | None
+    uploaded_by_name: str | None = None
 
     class Config:
         from_attributes = True
@@ -266,6 +267,9 @@ async def upload_documents(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
+    if current_user.role not in ["admin", "manager"]:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only admins and managers can upload documents.")
+
     # Verify the client belongs to this tenant
     client = (
         await db.execute(
@@ -302,6 +306,7 @@ async def upload_documents(
             client_id=client_id,
             file_name=file.filename or "unknown",
             file_type=ext.lstrip("."),
+            uploaded_by_name=current_user.full_name,
         )
         db.add(doc_record)
         await db.flush()
@@ -371,6 +376,9 @@ async def delete_document(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
+    if current_user.role not in ["admin", "manager"]:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only admins and managers can delete documents.")
+
     doc = (
         await db.execute(
             select(Document).where(

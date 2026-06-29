@@ -18,7 +18,7 @@ import logging
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from app.api import auth, clients, ingest, chat, stats
+from app.api import auth, clients, ingest, chat, stats, team
 
 from app.core.config import settings
 from app.db.relational import AsyncSessionLocal, Tenant, User, init_db
@@ -67,6 +67,7 @@ app.include_router(clients_router)
 app.include_router(ingest_router)
 app.include_router(chat.router)
 app.include_router(stats.router)
+app.include_router(team.router)
 
 
 # ── Startup ───────────────────────────────────────────────────────────────────

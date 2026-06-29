@@ -13,8 +13,8 @@ export default function LoginPage() {
   const [showPw, setShowPw] = useState(false);
 
   // Login form
-  const [email, setEmail] = useState("admin@demo.com");
-  const [password, setPassword] = useState("Admin@1234");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
 
   // Register form
   const [regData, setRegData] = useState({
@@ -97,8 +97,10 @@ export default function LoginPage() {
 
       {/* Right panel */}
       <div className="flex-1 flex items-center justify-center p-8">
-        <div className="w-full max-w-md">
-          <div className="glass-card p-8">
+        <div className="w-full max-w-md group">
+          <div className="glass-card p-8 transition-all duration-500 group-hover:border-brand-500/40 group-hover:shadow-[0_0_40px_rgba(var(--color-brand-500),0.15)] relative">
+            {/* Ambient inner glow */}
+            <div className="absolute inset-0 bg-gradient-to-br from-brand-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity rounded-2xl pointer-events-none" />
             {/* Logo on mobile */}
             <div className="flex items-center gap-3 mb-8 lg:hidden">
               <Brain className="w-8 h-8 text-brand-400" />
@@ -158,10 +160,9 @@ export default function LoginPage() {
                     </button>
                   </div>
                 </div>
-                <p className="text-xs text-gray-500">
-                  Demo: <span className="text-brand-400">admin@demo.com</span> / <span className="text-brand-400">Admin@1234</span>
-                </p>
-                <button type="submit" disabled={loading} className="btn-primary w-full justify-center py-3">
+                <button type="submit" disabled={loading} className="btn-primary w-full justify-center py-3 relative overflow-hidden group/btn">
+                  {/* Button shine effect */}
+                  <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent group-hover/btn:animate-[shimmer_1.5s_infinite]" />
                   {loading ? (
                     <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                   ) : "Sign In"}

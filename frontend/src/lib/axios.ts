@@ -80,6 +80,7 @@ export interface Document {
   total_chunks: number;
   status: "pending" | "processing" | "completed" | "failed";
   error_message: string | null;
+  uploaded_by_name?: string;
 }
 
 export interface CitationCard {
@@ -151,4 +152,13 @@ export const chatApi = {
 // ── Stats ──────────────────────────────────────────────────────────
 export const statsApi = {
   getOverview: () => api.get("/api/stats/overview"),
+  getChart: (weeksAgo: number = 0) => api.get(`/api/stats/chart?weeks_ago=${weeksAgo}`),
+};
+
+// ── Team ──────────────────────────────────────────────────────────
+export const teamApi = {
+  list: () => api.get("/api/team/"),
+  invite: (data: { email: string; full_name: string; role: string }) => api.post("/api/team/invite", data),
+  toggleStatus: (userId: number, isActive: boolean) => api.patch(`/api/team/${userId}/status`, { is_active: isActive }),
+  remove: (userId: number) => api.delete(`/api/team/${userId}`),
 };

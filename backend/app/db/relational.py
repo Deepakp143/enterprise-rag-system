@@ -151,6 +151,7 @@ class Document(Base):
         String(32), default="pending", nullable=False
     )  # pending | processing | completed | failed
     error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
+    uploaded_by_name: Mapped[str | None] = mapped_column(String(256), nullable=True)
 
     client: Mapped["Client"] = relationship("Client", back_populates="documents")
 

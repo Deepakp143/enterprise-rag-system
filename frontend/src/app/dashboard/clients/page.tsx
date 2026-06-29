@@ -2,9 +2,10 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { clientsApi, Client } from "@/lib/axios";
+import Link from "next/link";
 import {
   Plus, Pencil, Trash2, Trash, Search, ChevronLeft, ChevronRight,
-  User, Mail, Phone, Building2, FileText, CheckCircle, XCircle
+  User, Mail, Phone, Building2, FileText, CheckCircle, XCircle, MessageSquare
 } from "lucide-react";
 import toast, { Toaster } from "react-hot-toast";
 import { clsx } from "clsx";
@@ -106,7 +107,12 @@ export default function ClientsPage() {
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [modalClient, setModalClient] = useState<Partial<Client> | null | undefined>(undefined);
+  const [user, setUser] = useState<any>(null);
   const PAGE_SIZE = 10;
+
+  useEffect(() => {
+    setUser(JSON.parse(localStorage.getItem("user") || "{}"));
+  }, []);
 
   const fetchClients = useCallback(async () => {
     setLoading(true);
@@ -153,9 +159,11 @@ export default function ClientsPage() {
           <h1 className="text-3xl font-extrabold text-white mb-1">Client Manager</h1>
           <p className="text-gray-400 text-sm">{total} client{total !== 1 ? "s" : ""} in your organisation</p>
         </div>
-        <button id="new-client-btn" onClick={() => setModalClient({})} className="btn-primary">
-          <Plus className="w-4 h-4" /> New Client
-        </button>
+        {["admin", "manager"].includes(user?.role) && (
+          <button id="new-client-btn" onClick={() => setModalClient({})} className="btn-primary">
+            <Plus className="w-4 h-4" /> New Client
+          </button>
+        )}
       </div>
 
       {/* Search */}
@@ -231,28 +239,39 @@ export default function ClientsPage() {
                       )}
                     </td>
                     <td className="px-4 py-4">
-                      <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <button
-                          title="Edit"
-                          onClick={() => setModalClient(client)}
-                          className="p-1.5 rounded-lg text-gray-400 hover:text-brand-400 hover:bg-brand-500/10 transition-all"
+                      <div className="flex items-center gap-2">
+                        <Link
+                          href={`/dashboard/chat?clientId=${client.id}`}
+                          title="Chat with Client Data"
+                          className="p-1.5 rounded-lg text-gray-400 hover:text-violet-400 hover:bg-violet-500/10 transition-all"
                         >
-                          <Pencil className="w-4 h-4" />
-                        </button>
-                        <button
-                          title="Soft Delete"
-                          onClick={() => handleSoftDelete(client.id)}
-                          className="p-1.5 rounded-lg text-gray-400 hover:text-amber-400 hover:bg-amber-500/10 transition-all"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                        <button
-                          title="Hard Delete"
-                          onClick={() => handleHardDelete(client.id)}
-                          className="p-1.5 rounded-lg text-gray-400 hover:text-rose-400 hover:bg-rose-500/10 transition-all"
-                        >
-                          <Trash className="w-4 h-4" />
-                        </button>
+                          <MessageSquare className="w-4 h-4" />
+                        </Link>
+                        {["admin", "manager"].includes(user?.role) && (
+                          <>
+                            <button
+                              title="Edit"
+                              onClick={() => setModalClient(client)}
+                              className="p-1.5 rounded-lg text-gray-400 hover:text-brand-400 hover:bg-brand-500/10 transition-all"
+                            >
+                              <Pencil className="w-4 h-4" />
+                            </button>
+                            <button
+                              title="Soft Delete"
+                              onClick={() => handleSoftDelete(client.id)}
+                              className="p-1.5 rounded-lg text-gray-400 hover:text-amber-400 hover:bg-amber-500/10 transition-all"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                            <button
+                              title="Hard Delete"
+                              onClick={() => handleHardDelete(client.id)}
+                              className="p-1.5 rounded-lg text-gray-400 hover:text-rose-400 hover:bg-rose-500/10 transition-all"
+                            >
+                              <Trash className="w-4 h-4" />
+                            </button>
+                          </>
+                        )}
                       </div>
                     </td>
                   </tr>

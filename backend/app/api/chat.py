@@ -227,9 +227,22 @@ async def rag_query(
         top_k=settings.rag_top_k,
     )
 
+    # Filter out highly irrelevant chunks (distance > 0.70 means relevance < 30%)
+    filtered_retrieved = []
+    for chunk in retrieved:
+        if float(chunk.get("distance", 0)) < 0.70:
+            filtered_retrieved.append(chunk)
+    
+    retrieved = filtered_retrieved
+
     if not retrieved:
+        # Avoid caching greetings as full RAG failures if we can
+        answer = "I couldn't find any information in the documents related to your query."
+        if request.query.strip().lower() in ["hi", "hello", "hey"]:
+            answer = "Hello! I am your AI document analyst. How can I help you with your documents today?"
+
         return ChatResponse(
-            answer="No relevant documents found for this query. Please upload documents for this client first.",
+            answer=answer,
             citations=[],
             model_used="none",
             retrieval_count=0,
@@ -251,19 +264,36 @@ async def rag_query(
 
     # 4. Build citation cards
     citations: list[CitationCard] = []
-    for chunk in retrieved:
-        meta = chunk["metadata"]
-        relevance = round(1.0 - float(chunk.get("distance", 0)), 4)
-        citations.append(
-            CitationCard(
-                file_name=meta.get("file_name", "unknown"),
-                page_number=int(meta.get("page_number", 0)),
-                snippet=chunk["text"][:300] + ("…" if len(chunk["text"]) > 300 else ""),
-                chunk_index=int(meta.get("chunk_index", 0)),
-                chunk_size=len(chunk["text"]),
-                relevance_score=relevance,
+    
+    # Check if the LLM explicitly stated it couldn't find the answer
+    answer_lower = answer.lower()
+    is_rejected = any(
+        phrase in answer_lower for phrase in [
+            "not found in the context",
+            "not found in the provided context",
+            "i don't see a question related",
+            "does not contain",
+            "cannot answer",
+            "unable to answer",
+            "no information",
+            "not mention",
+        ]
+    )
+
+    if not is_rejected:
+        for chunk in retrieved:
+            meta = chunk["metadata"]
+            relevance = round(1.0 - float(chunk.get("distance", 0)), 4)
+            citations.append(
+                CitationCard(
+                    file_name=meta.get("file_name", "unknown"),
+                    page_number=int(meta.get("page_number", 0)),
+                    snippet=chunk["text"][:300] + ("…" if len(chunk["text"]) > 300 else ""),
+                    chunk_index=int(meta.get("chunk_index", 0)),
+                    chunk_size=len(chunk["text"]),
+                    relevance_score=relevance,
+                )
             )
-        )
 
     # 4.5 Save to Semantic Cache
     add_to_semantic_cache(

@@ -207,7 +207,7 @@ export default function VaultPage() {
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-surface-border">
-                {["File Name", "Type", "Pages", "Chunks", "Status", ""].map((h) => (
+                {["File Name", "Uploaded By", "Type", "Pages", "Chunks", "Status", ""].map((h) => (
                   <th key={h} className="px-4 py-3 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider">{h}</th>
                 ))}
               </tr>
@@ -216,14 +216,14 @@ export default function VaultPage() {
               {loadingDocs ? (
                 [...Array(3)].map((_, i) => (
                   <tr key={i}>
-                    {[...Array(6)].map((_, j) => (
+                    {[...Array(7)].map((_, j) => (
                       <td key={j} className="px-4 py-4"><div className="skeleton h-4 w-full" /></td>
                     ))}
                   </tr>
                 ))
               ) : documents.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-4 py-12 text-center text-gray-500">
+                  <td colSpan={7} className="px-4 py-12 text-center text-gray-500">
                     No documents ingested yet. Upload files above.
                   </td>
                 </tr>
@@ -237,6 +237,13 @@ export default function VaultPage() {
                       </div>
                       {doc.error_message && (
                         <p className="text-xs text-rose-400 mt-0.5 pl-6">{doc.error_message}</p>
+                      )}
+                    </td>
+                    <td className="px-4 py-3.5">
+                      {doc.uploaded_by_name ? (
+                        <span className="text-gray-300 text-sm">{doc.uploaded_by_name}</span>
+                      ) : (
+                        <span className="text-gray-500 text-xs italic">System</span>
                       )}
                     </td>
                     <td className="px-4 py-3.5 text-gray-400 uppercase text-xs">{doc.file_type}</td>

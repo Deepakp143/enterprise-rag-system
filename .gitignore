@@ -1,0 +1,41 @@
+# ─── Python ──────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+
+# ─── Secrets / Environment ───────────────────────────────────────────
+.env
+*.env.local
+!.env.example
+
+# ─── Databases (generated at runtime) ────────────────────────────────
+backend/enterprise_rag.db
+backend/chroma_db/
+
+# ─── Node.js ─────────────────────────────────────────────────────────
+node_modules/
+.next/
+frontend/out/
+
+# ─── IDE ─────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ─── OS ──────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+
+# ─── Logs ────────────────────────────────────────────────────────────
+*.log
+logs/
+
+# ─── HuggingFace model cache (can be re-downloaded) ──────────────────
+# Remove this line if you want to commit the model cache
+.cache/

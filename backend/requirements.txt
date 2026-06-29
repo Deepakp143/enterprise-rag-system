@@ -1,0 +1,52 @@
+# ─────────────────────────────────────────────
+#  Enterprise RAG System - Backend Dependencies
+# ─────────────────────────────────────────────
+
+# Web Framework
+fastapi==0.111.0
+uvicorn[standard]==0.29.0
+
+# Database - Relational
+sqlalchemy==2.0.30
+aiosqlite==0.20.0
+
+# Database - Vector
+chromadb==0.5.0
+
+# Authentication & Security
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+bcrypt==4.0.1
+python-multipart==0.0.9
+
+# Configuration
+pydantic==2.7.1
+pydantic-settings==2.2.1
+python-dotenv==1.0.1
+
+# LangChain Core Pipeline
+langchain==0.2.1
+langchain-community==0.2.1
+langchain-core==0.2.3
+langchain-text-splitters==0.2.0
+
+# Local Embeddings (no cloud rate limits)
+sentence-transformers==2.7.0
+huggingface-hub==0.23.1
+
+# Cloud LLM Inference
+langchain-groq==0.1.4
+langchain-google-genai==1.0.5
+
+# PDF Processing (text-based + scanned via OCR)
+pypdf==4.2.0
+pymupdf==1.24.3
+pytesseract==0.3.10
+Pillow==10.3.0
+
+# HTTP Client
+httpx==0.27.0
+
+# Utilities
+numpy==1.26.4
+tqdm==4.66.4
